@@ -1,0 +1,13 @@
+<div class="absolute top-0 left-0 right-0 h-2 bg-mandiri-gradient"></div>
+<div class="min-h-screen bg-(--mandiri-gray-light) flex">
+    <app-sidebar class="hidden lg:block"></app-sidebar>
+    <div class="flex-1 flex flex-col">
+        <app-header [user]="user$ | async" (logout)="onLogout()">
+        </app-header>
+
+        <main class="p-4 sm:p-6 lg:p-8 flex-1">
+            <router-outlet></router-outlet>
+        </main>
+
+    </div>
+</div>

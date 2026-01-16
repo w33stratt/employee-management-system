@@ -1,0 +1,105 @@
+<div class="space-y-4">
+    <div *ngIf="searches.length" class="bg-white rounded-3xl shadow-xl
+              p-4 sm:p-6
+              grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4
+              gap-4">
+        <div *ngFor="let s of searches">
+            <input class="input-mandiri w-full px-4 py-2.5
+               rounded-lg border border-gray-300
+               focus:outline-none focus:ring-2
+               focus:ring-(--mandiri-blue)
+               focus:border-(--mandiri-blue)" [placeholder]="s.placeholder" [value]="searchValues[s.key] || ''"
+                (input)="onInputChange(s.key, $any($event.target).value)" />
+        </div>
+        <div class="flex items-end sm:items-center">
+            <button (click)="searchAll()" class="w-full sm:w-12 h-11 sm:h-12
+               cursor-pointer
+               flex items-center justify-center gap-2
+               bg-(--mandiri-blue)
+               hover:bg-(--mandiri-blue-dark)
+               text-white rounded-xl
+               shadow-md transition-all" aria-label="Search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span class="sm:hidden">Search</span>
+            </button>
+        </div>
+    </div>
+    <div class="bg-white rounded-3xl shadow-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm sm:text-base">
+                <thead class="bg-(--mandiri-blue-light)">
+                    <tr>
+                        <th *ngFor="let col of columns" class="px-3 sm:px-6 py-3 sm:py-4
+                            text-left font-semibold whitespace-nowrap">
+                            <div class="flex items-center gap-1">
+                                {{ col.label }}
+                                <ng-container *ngIf="col.sortable">
+                                    <i class="fa-solid fa-arrow-up cursor-pointer" [ngClass]="{
+                                        'text-blue-600': sortKey()===col.key && sortDir()==='asc',
+                                        'text-gray-500 hover:text-blue-600': !(sortKey()===col.key && sortDir()==='asc')
+                                        }" (click)="sort(col,'asc')"></i>
+
+                                    <i class="fa-solid fa-arrow-down cursor-pointer" [ngClass]="{
+                                        'text-blue-600': sortKey()===col.key && sortDir()==='desc',
+                                        'text-gray-500 hover:text-blue-600': !(sortKey()===col.key && sortDir()==='desc')
+                                        }" (click)="sort(col,'desc')"></i>
+                                </ng-container>
+                            </div>
+                        </th>
+                        <th class="px-3 sm:px-6 py-3 sm:py-4 text-right whitespace-nowrap">
+                            Action
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    <tr *ngFor="let row of data" class="hover:bg-(--mandiri-blue-light)/40">
+
+                        <td *ngFor="let col of columns" class="px-3 sm:px-6 py-3 sm:py-4 whitespace-nowrap">
+                            {{ row[col.key] }}
+                        </td>
+
+                        <td class="px-3 sm:px-6 py-3 sm:py-4
+                            text-right whitespace-nowrap space-x-2">
+                            <ng-container *ngTemplateOutlet="actionTemplate; context: { $implicit: row }">
+                            </ng-container>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="flex flex-col gap-4
+             sm:flex-row sm:items-center sm:justify-between
+             px-4 sm:px-6 py-4
+             border-t text-sm">
+            <div class="flex flex-col gap-2
+               sm:flex-row sm:items-center sm:gap-4
+               text-gray-500">
+                <div class="flex items-center gap-2">
+                    <span>Rows per page:</span>
+                    <select class="border rounded px-2 py-1 cursor-pointer" [value]="pageSize()"
+                        (change)="changePageSize($any($event.target).value)">
+                        <option *ngFor="let size of pageSizeOptions" [value]="size">
+                            {{ size }}
+                        </option>
+                    </select>
+                </div>
+                <div>
+                    Total {{ totalData }}
+                </div>
+            </div>
+            <div class="flex flex-wrap justify-center sm:justify-end
+               gap-1 items-center">
+                <button class="pagination-btn" [disabled]="page() === 1" (click)="prev()">
+                    Prev
+                </button>
+                <button *ngFor="let p of displayPages" class="pagination-btn" [class.active]="p === page()"
+                    [disabled]="p === '...'" (click)="typeof p === 'number' && goTo(p)">
+                    {{ p }}
+                </button>
+                <button class="pagination-btn" [disabled]="page() === totalPages" (click)="next()">
+                    Next
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

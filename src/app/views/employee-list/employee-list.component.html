@@ -1,0 +1,40 @@
+<div *ngIf="notification()" class="fixed top-4 right-4 px-6 py-3 rounded-xl shadow-lg text-white font-semibold"
+    [ngClass]="{
+       'bg-yellow-500': notification()?.type==='edit',
+       'bg-red-500': notification()?.type==='delete'
+     }">
+    {{ notification()?.message }}
+</div>
+<div class="space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-3xl font-extrabold text-(--mandiri-blue)">Employee List</h1>
+            <p class="text-sm text-gray-500">Manage employee data</p>
+        </div>
+        <a routerLink="/employees/add" class="inline-flex items-center gap-2
+            bg-(--mandiri-blue) hover:bg-(--mandiri-blue-dark)
+            text-white px-6 py-3 rounded-xl font-semibold shadow-lg transition">
+            <i class="fa-solid fa-user-plus"></i> Add Employee
+        </a>
+    </div>
+    <app-custom-table [data]="(employees$ | async) ?? []" [columns]="columns" [searches]="searches"
+        [searchValuesFromStore]="(table$ | async)?.search ?? {}" [totalPages]="(totalPages$ | async) ?? 1"
+        [totalData]="(totalEmployees$ | async) ?? 0" [actionTemplate]="actionTpl" [pageSizeOptions]="[10,25,50]"
+        (pageChange)="onPageChange($event)" (pageSizeChange)="onPageSizeChange($event)" (sortChange)="onSort($event)"
+        (searchChange)="onSearch($event)">
+    </app-custom-table>
+    <ng-template #actionTpl let-row>
+        <a [routerLink]="['/employees', row.username]" class="inline-flex items-center justify-center w-9 h-9 rounded-lg
+        bg-(--mandiri-blue-light) text-(--mandiri-blue)">
+            <i class="fa-solid fa-eye"></i>
+        </a>
+        <a [routerLink]="['/employees/add']" [queryParams]="{ username: row.username }" class="inline-flex items-center justify-center w-9 h-9 rounded-lg
+        bg-yellow-100 text-yellow-700">
+            <i class="fa-solid fa-pen"></i>
+        </a>
+        <button (click)="delete(row.username)" class="inline-flex items-center justify-center w-9 h-9 rounded-lg
+        bg-red-100 text-red-700">
+            <i class="fa-solid fa-trash"></i>
+        </button>
+    </ng-template>
+</div>

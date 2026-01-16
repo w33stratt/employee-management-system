@@ -1,0 +1,107 @@
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-extrabold text-(--mandiri-blue)">
+            {{ isEdit ? 'Edit Employee' : 'Add Employee' }}
+        </h1>
+        <p class="text-sm text-gray-500">
+            Fill employee information completely
+        </p>
+    </div>
+    <div *ngIf="notification() as note" [ngClass]="{
+            'bg-yellow-100 text-yellow-700': note.type === 'success',
+            'bg-red-100 text-red-700': note.type === 'error'
+        }" class="p-3 rounded-lg mb-4">
+        {{ note.message }}
+    </div>
+    <div class="bg-white rounded-3xl shadow-xl p-8">
+        <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+                <label class="label-mandiri">Username</label>
+                <input type="text" class="input-mandiri" formControlName="username" />
+                <span *ngIf="form.get('username')?.touched && form.get('username')?.invalid"
+                    class="text-red-500 text-sm">Required</span>
+            </div>
+            <div>
+                <label class="label-mandiri">Email</label>
+                <input type="email" class="input-mandiri" formControlName="email" />
+                <span *ngIf="form.get('email')?.touched && form.get('email')?.invalid" class="text-red-500 text-sm">
+                    {{ form.get('email')?.errors?.['required'] ? 'Required' : 'Invalid email' }}
+                </span>
+            </div>
+            <div>
+                <label class="label-mandiri">First Name</label>
+                <input type="text" class="input-mandiri" formControlName="firstName" />
+                <span *ngIf="form.get('firstName')?.touched && form.get('firstName')?.invalid"
+                    class="text-red-500 text-sm">Required</span>
+            </div>
+            <div>
+                <label class="label-mandiri">Last Name</label>
+                <input type="text" class="input-mandiri" formControlName="lastName" />
+                <span *ngIf="form.get('lastName')?.touched && form.get('lastName')?.invalid"
+                    class="text-red-500 text-sm">Required</span>
+            </div>
+            <div>
+                <label class="label-mandiri">Birth Date</label>
+                <input type="datetime-local" class="input-mandiri" formControlName="birthDate" [max]="today" />
+                <span *ngIf="form.get('birthDate')?.touched && form.get('birthDate')?.invalid"
+                    class="text-red-500 text-sm">
+                    {{ form.get('birthDate')?.errors?.['required'] ? 'Required' : 'Cannot be future date' }}
+                </span>
+            </div>
+            <div>
+                <label class="label-mandiri">Basic Salary</label>
+                <input type="number" class="input-mandiri" formControlName="basicSalary" />
+                <span *ngIf="form.get('basicSalary')?.touched && form.get('basicSalary')?.invalid"
+                    class="text-red-500 text-sm">
+                    Must be a number
+                </span>
+            </div>
+            <div>
+                <label class="label-mandiri">Status</label>
+                <select class="input-mandiri" formControlName="status">
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </div>
+            <div class="md:col-span-2 relative">
+                <label class="label-mandiri">Group</label>
+                <div class="relative">
+                    <input type="text" [formControl]="groupSearchControl" (focus)="isGroupOpen = true"
+                        (input)="onGroupSearch()" class="input-mandiri" />
+                    <span class="absolute right-3 top-2.5 cursor-pointer" (click)="toggleGroupDropdown()">
+                        ▼
+                    </span>
+                </div>
+                <ul *ngIf="isGroupOpen"
+                    class="absolute z-50 w-full bg-white border rounded-lg shadow-lg max-h-48 overflow-auto mt-1">
+                    <li *ngFor="let g of filteredGroups" (click)="selectGroup(g)"
+                        class="px-4 py-2 cursor-pointer hover:bg-(--mandiri-blue) hover:text-white">
+                        {{ g }}
+                    </li>
+                    <li *ngIf="filteredGroups.length === 0" class="px-4 py-2 text-gray-400">
+                        No group found
+                    </li>
+                </ul>
+                <span *ngIf="form.get('group')?.touched && form.get('group')?.invalid" class="text-red-500 text-sm">
+                    Required
+                </span>
+            </div>
+            <div class="md:col-span-2">
+                <label class="label-mandiri">Description</label>
+                <textarea class="input-mandiri" formControlName="description" rows="4"></textarea>
+                <span *ngIf="form.get('description')?.touched && form.get('description')?.invalid"
+                    class="text-red-500 text-sm">Required</span>
+            </div>
+            <div class="md:col-span-2 flex flex-col sm:flex-row justify-end gap-4 pt-4">
+                <button type="button" (click)="cancel()"
+                    class="px-6 py-3 rounded-xl border font-semibold text-gray-600 hover:bg-gray-100 cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit"
+                    class="px-8 py-3 rounded-xl bg-(--mandiri-blue) hover:bg-(--mandiri-blue-dark) text-white font-semibold shadow-lg cursor-pointer">
+                    {{ isEdit ? 'Update Employee' : 'Save Employee' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
